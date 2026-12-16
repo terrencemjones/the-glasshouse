@@ -1,6 +1,8 @@
 # The Glasshouse
 
-[![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400)
+[![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261216-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
+[![rank](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/terrencemjones/the-glasshouse/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261216-0400/terrencemjones/the-glasshouse/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261216-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261216-0400)
 
 **A study in small wonders.** An original, offline botanical spot-the-difference game: warm glass, trailing leaves, citrus, and quiet discoveries. All artwork is hand-authored SVG; all sound is synthesized locally.
 
@@ -42,4 +44,4 @@ Run `npm run verify` to check the three eight-difference sets, artwork anchors, 
 
 The build copies `game/` and `screenshots/` beside `dossier.json` into `MAKEFUN_OUTPUT_DIR` (default `/output`). Limits: 163840 text bytes; four screenshots, 262144 screenshot bytes; 993 game files, 50331648 game bytes; 1000 path bytes. `DossierError` messages are printed and the process exits with status 1.
 
-`screenshots/` is reserved for actual browser captures; no fabricated screenshots are included. No third-party assets, fonts, libraries, or source files are used. The badge above is the sole external link.
+`screenshots/` is reserved for actual browser captures; no fabricated screenshots are included. No third-party assets, fonts, libraries, or source files are used. The three badges above are the only external links.
