@@ -1,0 +1,10 @@
+{
+  "name": "the-glasshouse",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "node verify.mjs",
+    "serve": "node serve.mjs",
+    "build": "node --experimental-strip-types main.ts"
+  }
+}

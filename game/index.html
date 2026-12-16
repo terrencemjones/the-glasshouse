@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#193d32">
+  <title>The Glasshouse — A study in small wonders</title>
+  <style>
+    :root{color-scheme:light;--ink:#203f33;--muted:#687867;--paper:#f5f1e5;--gold:#b27d39}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px Georgia,serif}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0,#fffdf7,transparent 70%);z-index:-1}
+    button{font:600 12px system-ui,sans-serif;cursor:pointer;border:1px solid #b5beab;background:transparent;color:var(--ink);border-radius:6px;padding:10px 16px;transition:background .2s}
+    button:hover{background:#e3e8d8}button:focus-visible{outline:3px solid #b27d39;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+    .app{max-width:1220px;margin:auto;height:100dvh;max-height:1000px;display:flex;flex-direction:column;padding:20px 28px 14px;gap:13px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:25px}
+    .eyebrow{font:10px system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:0 0 5px}
+    h1{font-size:36px;letter-spacing:-1.5px;font-weight:400;margin:0}h1 span{color:#8d9a76;font-size:24px;margin-right:8px}
+    .stats{display:flex;align-items:center;gap:26px;font-family:system-ui,sans-serif}
+    .stat{text-align:center;min-width:42px}.stat small{display:block;font-size:9px;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+    .stat strong{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+    .remaining{background:#e4e9d9;border:1px solid #ccd6bc;border-radius:30px;padding:10px 18px;font-size:15px;white-space:nowrap}
+    .chapter{display:flex;align-items:center;gap:12px;border-top:1px solid #cbd0bd;padding-top:12px}
+    .chapter b{font:10px system-ui,sans-serif;letter-spacing:2px;color:var(--gold)}.chapter span{font-size:17px}.chapter em{margin-left:auto;font-size:12px;color:var(--muted)}
+    .gallery{display:flex;justify-content:center;gap:20px;flex:1;min-height:0}
+    .panel{margin:0;min-width:0;display:flex;flex-direction:column;flex:1;align-items:center}
+    figcaption{width:100%;display:flex;justify-content:space-between;font:9px system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;padding:0 3px}
+    .picture{width:100%;flex:1;min-height:0;display:flex;justify-content:center;cursor:crosshair;touch-action:manipulation}
+    .picture svg{display:block;width:100%;height:100%;filter:drop-shadow(0 5px 6px #33492a16)}
+    .markers{pointer-events:none}.keyboard-cursor{fill:#fff9d82a;stroke:#244e3c;stroke-width:2;stroke-dasharray:4 3;display:none}.picture:focus-visible{outline:2px solid #b27d39;outline-offset:2px}.picture:focus-visible .keyboard-cursor{display:block}.found{fill:#fff5bb18;stroke:#fff9d8;stroke-width:3;filter:drop-shadow(0 1px 2px #254a39);animation:pop .35s ease-out}
+    .found-inner{fill:none;stroke:#305e48;stroke-width:1;opacity:.8}
+    .hint-ring{fill:#ffef9a33;stroke:#fffbd5;stroke-width:4;animation:pulse .9s ease-in-out 3}
+    .shake{animation:shake .25s}.miss-mark{fill:none;stroke:#b75a45;stroke-width:3;animation:fade .6s forwards}
+    footer{display:flex;align-items:center;gap:10px;border-top:1px solid #cbd0bd;padding-top:12px}
+    #status{flex:1;font-size:13px;color:var(--muted)}.primary{background:var(--ink);color:#fff7df;border-color:var(--ink)}.primary:hover{background:#345b48}
+    .key{font-size:10px;opacity:.6;margin-left:8px}#sound{padding:10px}
+    dialog{border:1px solid #b9c4a8;border-radius:12px;padding:36px;max-width:450px;width:calc(100% - 30px);color:var(--ink);background:#f6f2e6;text-align:center;box-shadow:0 24px 90px #0d302b40}
+    dialog::backdrop{background:#193d3277;backdrop-filter:blur(5px)}dialog h2{font-size:34px;font-weight:400;margin:15px 0}dialog p{line-height:1.7;color:var(--muted)}.seal{font-size:48px;color:var(--gold)}#result-stats{font:14px system-ui,sans-serif;margin:24px 0;line-height:2}
+    @keyframes pop{from{opacity:0;stroke-width:12}to{opacity:1;stroke-width:3}}
+    @keyframes pulse{50%{stroke-width:10;opacity:.35}}
+    @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+    @keyframes fade{to{opacity:0}}@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+    @media(max-width:700px){.app{padding:12px;gap:10px;height:auto;min-height:100dvh}.stats{gap:10px}h1{font-size:27px}h1 span{display:none}.eyebrow{font-size:8px;letter-spacing:1px}.stat strong{font-size:16px}.remaining{font-size:12px;padding:8px}.chapter em{display:none}.gallery{gap:8px;flex:none}.picture{aspect-ratio:560/600}.chapter span{font-size:15px}footer{flex-wrap:wrap}#status{flex-basis:100%}.stat.score{display:none}figcaption{font-size:8px;letter-spacing:1px}header{gap:8px}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div><p class="eyebrow">A study in small wonders</p><h1><span aria-hidden="true">❧</span>The Glasshouse</h1></div>
+    <div class="stats">
+      <div class="remaining" id="remaining" aria-live="polite">8 hiding</div>
+      <div class="stat"><small>Time</small><strong id="timer">00:00</strong></div>
+      <div class="stat"><small>Misses</small><strong id="misses">0</strong></div>
+      <div class="stat score"><small>Score</small><strong id="score">0</strong></div>
+    </div>
+  </header>
+  <div class="chapter"><b id="round">CHAPTER 01 / 03</b><span id="chapter-name">Morning light</span><em id="note">Look for shapes, fruit, and little visitors.</em></div>
+  <section class="gallery" aria-label="Find eight differences between the two greenhouse pictures">
+    <figure class="panel"><figcaption><span>01 / The original</span><span>Botanical archive</span></figcaption><div class="picture" id="left" tabindex="0" role="group" aria-label="Original picture. Arrow keys move the cursor, Shift moves faster, Enter checks a difference."></div></figure>
+    <figure class="panel"><figcaption><span>02 / The study</span><span>Look a little closer</span></figcaption><div class="picture" id="right" tabindex="0" role="group" aria-label="Study picture. Arrow keys move the cursor, Shift moves faster, Enter checks a difference."></div></figure>
+  </section>
+  <footer>
+    <div id="status" role="status">Eight little secrets. Tap a difference in either picture.</div>
+    <button id="hint" class="primary" aria-label="Use a hint, keyboard H">Hint · 3<span class="key">H</span></button>
+    <button id="restart" aria-label="Restart current round, keyboard R">Restart<span class="key">R</span></button>
+    <button id="sound" aria-label="Toggle sound" aria-pressed="true">Sound on</button>
+  </footer>
+</main>
+<dialog id="result" aria-labelledby="result-title">
+  <div class="seal" aria-hidden="true">❧</div><p class="eyebrow" id="result-kicker">Chapter complete</p>
+  <h2 id="result-title">Beautifully observed.</h2><p id="result-copy"></p><div id="result-stats"></div>
+  <button id="continue" class="primary">Next chapter →</button>
+</dialog>
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
