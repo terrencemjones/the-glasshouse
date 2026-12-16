@@ -9,7 +9,7 @@ const cursor = { x: 280, y: 300 };
 const time = () => elapsed + (paused ? 0 : (performance.now() - started) / 1000);
 const format = seconds => `${Math.floor(seconds/60).toString().padStart(2,'0')}:${Math.floor(seconds%60).toString().padStart(2,'0')}`;
 function update() {
-  $('remaining').textContent = `${8-found.size} hiding`;
+  $('remaining').textContent = `${8-found.size} LEFT`;
   $('misses').textContent = misses;
   $('score').textContent = score;
   $('hint').innerHTML = `Hint · ${hints}<span class="key">H</span>`;
@@ -32,9 +32,24 @@ function load() {
   update();
 }
 function mark(d, className) {
-  for (const panel of ['left','right']) {
-    $(panel).querySelector('.markers').insertAdjacentHTML('beforeend',
-      `<circle class="${className}" cx="${d.x}" cy="${d.y}" r="${d.r+5}"/>${className==='found'?`<circle class="found-inner" cx="${d.x}" cy="${d.y}" r="${d.r+8}"/>`:''}`);
+  if (className === 'found') {
+    const ringR = d.r + 6;
+    const bx = d.x + ringR * 0.7071, by = d.y - ringR * 0.7071;
+    for (const panel of ['left','right']) {
+      $(panel).querySelector('.markers').insertAdjacentHTML('beforeend',
+        `<g class="found-mark"><circle class="found-halo" cx="${d.x}" cy="${d.y}" r="${ringR}"/><circle class="found" cx="${d.x}" cy="${d.y}" r="${ringR}"/><g class="found-badge"><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="15"/><path d="M${(bx-6.5).toFixed(1)} ${(by+0.5).toFixed(1)} L${(bx-1.5).toFixed(1)} ${(by+5.5).toFixed(1)} L${(bx+7).toFixed(1)} ${(by-5.5).toFixed(1)}"/></g></g>`);
+    }
+  } else if (className === 'hint-ring') {
+    const ringR = d.r + 6;
+    for (const panel of ['left','right']) {
+      $(panel).querySelector('.markers').insertAdjacentHTML('beforeend',
+        `<g class="hint-ring"><circle class="hint-halo" cx="${d.x}" cy="${d.y}" r="${ringR}"/><circle class="hint-ring-core" cx="${d.x}" cy="${d.y}" r="${ringR}"/></g>`);
+    }
+  } else {
+    for (const panel of ['left','right']) {
+      $(panel).querySelector('.markers').insertAdjacentHTML('beforeend',
+        `<circle class="${className}" cx="${d.x}" cy="${d.y}" r="${d.r+5}"/>`);
+    }
   }
 }
 function complete() {
@@ -80,6 +95,7 @@ function hint() {
   hints--; streak=0; score=Math.max(0,score-35);
   clearTimeout(hintTimeout); document.querySelectorAll('.hint-ring').forEach(n=>n.remove());
   const d=rounds[round].differences.find(d=>!found.has(d.id));
+  if (!d) return;
   mark(d,'hint-ring'); sound('hint',enabled);
   $('status').textContent = 'A little sunlight on a secret… look inside the glowing rings.';
   hintTimeout=setTimeout(()=>document.querySelectorAll('.hint-ring').forEach(n=>n.remove()),3000);
@@ -131,4 +147,39 @@ document.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='r') { e.preventDefault(); restart(); }
 });
 setInterval(()=>{ if(!paused) $('timer').textContent=format(time()); },250);
-load();
+
+// Harmless screenshot staging via ?stage=... (cover, fresh, hint, complete, chapter2, chapter3).
+function stageState(name) {
+  const key = String(name || '').toLowerCase().replace(/[\s_]+/g,'-');
+  const cfg = {
+    'fresh': { round: 0, found: [] },
+    'cover': { round: 0, found: ['sun','fruit','floor'], elapsed: 38, score: 345 },
+    'hint': { round: 0, found: [], hint: true, elapsed: 24, score: 0 },
+    'complete': { round: 0, found: rounds[0].differences.map(d=>d.id), complete: true, elapsed: 58, score: 760 },
+    'chapter2': { round: 1, found: ['sun','butterfly'], elapsed: 47, score: 215, misses: 1 },
+    'chapter3': { round: 2, found: ['hanging','fruit'], elapsed: 63, score: 215 },
+  }[key];
+  if (!cfg) return false;
+  round = cfg.round; misses = cfg.misses || 0; score = cfg.score || 0;
+  elapsed = cfg.elapsed || 0; checkpoint = { score, misses }; roundStart = 0;
+  started = performance.now(); paused = false;
+  load();
+  for (const id of cfg.found) {
+    const d = rounds[round].differences.find(diff => diff.id === id);
+    if (!d) continue;
+    found.add(d.id); mark(d, 'found');
+  }
+  update();
+  if (cfg.hint) {
+    hint();
+    clearTimeout(hintTimeout);
+    hintTimeout = setTimeout(()=>document.querySelectorAll('.hint-ring').forEach(n=>n.remove()), 300000);
+  }
+  if (cfg.complete) {
+    elapsed = cfg.elapsed || 0; started = performance.now();
+    complete();
+  }
+  return true;
+}
+const requestedStage = new URLSearchParams(location.search).get('stage');
+if (!requestedStage || !stageState(requestedStage)) load();
